@@ -1,0 +1,7 @@
+resource_group_name         = "rg-packer-build"
+gallery_resource_group_name = "rg-packer-gallery"
+gallery_name                = "gal_devops_images"
+image_name                  = "win-golden-devops"
+image_version               = "1.0.3"
+vm_name                     = "vm-devops-golden"
+admin_username              = "devopsadmin"
