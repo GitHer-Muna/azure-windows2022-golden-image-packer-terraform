@@ -1,0 +1,1 @@
+# azure-windows2022-golden-image-packer-terraform
