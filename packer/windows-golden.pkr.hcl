@@ -14,7 +14,7 @@ variable "subscription_id" {
 
 variable "image_version" {
   type    = string
-  default = "1.0.3"
+  default = "1.0.4"
 }
 
 source "azure-arm" "windows" {
@@ -54,6 +54,10 @@ source "azure-arm" "windows" {
 
 build {
   sources = ["source.azure-arm.windows"]
+
+  provisioner "powershell" {
+    script = "./scripts/install-iis.ps1"
+  }
 
   provisioner "powershell" {
     script = "./scripts/install-devops-tools.ps1"
