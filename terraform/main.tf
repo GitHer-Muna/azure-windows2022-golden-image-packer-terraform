@@ -33,6 +33,7 @@ resource "azurerm_network_security_group" "nsg" {
   location            = data.azurerm_resource_group.rg.location
   resource_group_name = data.azurerm_resource_group.rg.name
 
+  # Allow Remote Desktop
   security_rule {
     name                       = "Allow-RDP"
     priority                   = 1000
@@ -41,6 +42,32 @@ resource "azurerm_network_security_group" "nsg" {
     protocol                   = "Tcp"
     source_port_range          = "*"
     destination_port_range     = "3389"
+    source_address_prefix      = "*"
+    destination_address_prefix = "*"
+  }
+
+  # Allow HTTP traffic
+  security_rule {
+    name                       = "Allow-HTTP"
+    priority                   = 1010
+    direction                  = "Inbound"
+    access                     = "Allow"
+    protocol                   = "Tcp"
+    source_port_range          = "*"
+    destination_port_range     = "80"
+    source_address_prefix      = "*"
+    destination_address_prefix = "*"
+  }
+
+  # Allow HTTPS traffic
+  security_rule {
+    name                       = "Allow-HTTPS"
+    priority                   = 1020
+    direction                  = "Inbound"
+    access                     = "Allow"
+    protocol                   = "Tcp"
+    source_port_range          = "*"
+    destination_port_range     = "443"
     source_address_prefix      = "*"
     destination_address_prefix = "*"
   }
@@ -112,4 +139,27 @@ resource "azurerm_windows_virtual_machine" "vm" {
     Environment = "DevOps"
     GoldenImage = "${var.image_name}:${var.image_version}"
   }
+}
+
+resource "azurerm_virtual_machine_extension" "configure_iis" {
+  name                       = "configure-iis-website"
+  virtual_machine_id         = azurerm_windows_virtual_machine.vm.id
+  publisher                  = "Microsoft.Compute"
+  type                       = "CustomScriptExtension"
+  type_handler_version       = "1.10"
+  auto_upgrade_minor_version = true
+
+
+  settings = jsonencode({
+    fileUris = [
+      "https://raw.githubusercontent.com/GitHer-Muna/azure-windows2022-golden-image-packer-terraform/feature/iis-website-ssl/packer/scripts/configure-iis-website.ps1"
+    ]
+
+    commandToExecute = "powershell.exe -ExecutionPolicy Bypass -File configure-iis-website.ps1 -PublicIp ${azurerm_public_ip.pip.ip_address}"
+  })
+
+  depends_on = [
+    azurerm_windows_virtual_machine.vm,
+    azurerm_network_interface_security_group_association.nsg_assoc
+  ]
 }

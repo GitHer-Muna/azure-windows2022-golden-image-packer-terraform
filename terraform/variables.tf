@@ -22,7 +22,7 @@ variable "image_name" {
 
 variable "image_version" {
   type    = string
-  default = "1.0.3"
+  default = "1.0.6"
 }
 
 variable "location" {
