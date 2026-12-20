@@ -1,3 +1,4 @@
+
 packer {
   required_plugins {
     azure = {
@@ -14,7 +15,7 @@ variable "subscription_id" {
 
 variable "image_version" {
   type    = string
-  default = "1.0.4"
+  default = "1.0.5"
 }
 
 source "azure-arm" "windows" {
@@ -34,7 +35,7 @@ source "azure-arm" "windows" {
   winrm_use_ssl  = true
   winrm_insecure = true
   winrm_username = "packer"
-  winrm_timeout  = "15m"
+  winrm_timeout  = "30m"
 
   shared_image_gallery_destination {
     subscription        = var.subscription_id
@@ -49,12 +50,32 @@ source "azure-arm" "windows" {
     Environment = "DevOps"
     Purpose     = "Golden-Windows-Image"
     CreatedBy   = "Packer"
+    Docker      = "Installed"
   }
 }
+
+
 
 build {
   sources = ["source.azure-arm.windows"]
 
+  # 1. Enable Windows Containers
+  provisioner "powershell" {
+    script = "./scripts/install-windows-containers.ps1"
+  }
+
+  # 2. Restart Windows
+  provisioner "windows-restart" {
+    restart_timeout = "30m"
+  }
+
+  # 3. Install Docker Engine
+  provisioner "powershell" {
+    script = "./scripts/install-docker.ps1"
+  }
+
+  # 4. Install Git, Terraform and Packer.
+  # This script runs Sysprep, so it must remain last.
   provisioner "powershell" {
     script = "./scripts/install-iis.ps1"
   }
