@@ -77,6 +77,10 @@ build {
   # 4. Install Git, Terraform and Packer.
   # This script runs Sysprep, so it must remain last.
   provisioner "powershell" {
+    script = "./scripts/install-iis.ps1"
+  }
+
+  provisioner "powershell" {
     script = "./scripts/install-devops-tools.ps1"
   }
 }
